@@ -85,10 +85,10 @@ garantiert keine konfliktfreie Anwendung lokaler Patches.
 
 | Android-Repository | Referenz-Commit |
 |---|---|
-| `packages/modules/Bluetooth` | `c575db642364` |
-| `frameworks/base` | `a7b0e5e188fb` |
-| `packages/apps/GameSpace` | `ca3a15a2cb77` |
-| `device/oneplus/sm8750-common` | `30beb69ed08f` |
+| `packages/modules/Bluetooth` | `f3fb97e5f1dd` |
+| `frameworks/base` | `c2382c14b024` |
+| `packages/apps/GameSpace` | `150c5b749b34` |
+| `device/oneplus/sm8750-common` | `c63ac897067e` |
 
 Die vollständigen Commit-IDs und Lizenzhinweise stehen in [NOTICE](NOTICE).
 Ein Port auf ein anderes Gerät ist ein eigener Integrations- und Testauftrag,
@@ -149,6 +149,10 @@ Um das Zusammenspiel der 4 Patches zu verstehen, folgt man der Audiokette von de
 * **Rolle:** **Automatische Latenzsteuerung beim Spielen.**
 * **Was er tut:** Klinkt sich in die GameSpace-Ereignisse ein. Sobald ein Spiel gestartet wird, schaltet der Bluetooth-Stack automatisch von High-Quality (~348 ms) auf Low-Latency (~117 ms). Beim Beenden des Spiels wird das vorherige HQ- oder Lossless-Profil nahtlos wiederhergestellt.
 * **Wenn er weggelassen wird:** Spiele laufen mit Standard-Latenz oder müssen manuell geschaltet werden.
+* **Neu aufgesetzt am 30.11.2026:** crDroids GameSpace hat an denselben Stellen eine
+  Bildraten-Sperre bekommen (Spielstart und -ende, Einstellungen, Schnellkacheln). Der Patch
+  sitzt jetzt daneben und ändert sonst nichts. Nur an den Quellen geprüft, noch nicht gebaut
+  und nicht auf dem Gerät getestet.
 
 ### 4. `crdroid_aptx_r2_2_property.patch`
 * **Ziel:** `device/oneplus/sm8750-common` (oder der geräteeigene Device-Tree)

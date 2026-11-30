@@ -158,6 +158,9 @@ To understand how these patches work together, follow the audio chain from the a
 * **Role:** **Automatic Low-Latency Trigger.**
 * **What it does:** Hooks into GameSpace game lifecycle events. When a game is launched, it automatically switches aptX Adaptive from High-Quality (~348 ms) to Low-Latency (~117 ms). When closing the game, it seamlessly restores the previous HQ or Lossless profile.
 * **If omitted:** Gaming mode switching must be triggered manually or remains at standard latency.
+* **Rebased 2026-11-30:** crDroid's GameSpace gained a refresh rate lock in the same places
+  (game start and exit, settings, quick tiles). The patch now sits next to it and changes
+  nothing else. Source-checked only; not built or verified on a device yet.
 
 ### 4. `crdroid_aptx_r2_2_property.patch`
 * **Target:** `device/oneplus/sm8750-common` (or your device's vendor property tree)
