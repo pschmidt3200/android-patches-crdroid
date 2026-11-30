@@ -1,5 +1,8 @@
 # aptX Adaptive v2.0
 
+> **Superseded.** This is an older release, replaced by [aptX Adaptive v2.1](https://github.com/pschmidt3200/android-patches-crdroid/releases/tag/aptx-adaptive-v2.1).
+> Use the newest `aptx-adaptive` release unless you need exactly this revision. Deutsch: Ältere Version, ersetzt durch aptX Adaptive v2.1.
+
 First edition for **crDroid 17.0 / Android 17**. Version 2.x is the crDroid 17.0 line; the final crDroid 16.0 edition is [`aptx-adaptive-v1.6`](https://github.com/pschmidt3200/android-patches-crdroid/releases/tag/aptx-adaptive-v1.6) on branch [`16.0`](https://github.com/pschmidt3200/android-patches-crdroid/tree/16.0).
 
 aptX Adaptive and aptX Lossless for the Bluetooth stack, the AudioPolicy framework offload and the GameSpace low-latency hook. Reference platform: **OnePlus 13**, SM8750 / Qualcomm FastConnect 7900, with **FiiO BTR17**.
