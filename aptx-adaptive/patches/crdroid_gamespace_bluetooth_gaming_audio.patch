@@ -1,5 +1,5 @@
 # Target repository: packages/apps/GameSpace
-# Checked against packages/apps/GameSpace 150c5b749b342ef775f4a20504c0cd6eadd132c9 (crDroid 17.0).
+# Checked against packages/apps/GameSpace 7cf1e3074086e8f9e7d4e8db2b78d934a1e13e84 (crDroid 17.0).
 #
 # GameSpace: switches the sink to 48 kHz low latency when a game starts and
 # restores the previous configuration when it exits. In crDroid 17.0 the
@@ -39,10 +39,10 @@ index ba99a53..0f74cf8 100644
          const val KEY_MENU_OPACITY = "gamespace_menu_opacity"
          const val KEY_TILE_ORDER = "tile_order"
 diff --git a/app/src/main/java/io/chaldeaprjkt/gamespace/gamebar/SessionService.kt b/app/src/main/java/io/chaldeaprjkt/gamespace/gamebar/SessionService.kt
-index a8584b4..693e9f8 100644
+index 74ae830..931ae5c 100644
 --- a/app/src/main/java/io/chaldeaprjkt/gamespace/gamebar/SessionService.kt
 +++ b/app/src/main/java/io/chaldeaprjkt/gamespace/gamebar/SessionService.kt
-@@ -138,7 +138,7 @@ class SessionService : Hilt_SessionService() {
+@@ -148,7 +148,7 @@ class SessionService : Hilt_SessionService() {
          }
          
          if (currentPackage != null) {
@@ -51,7 +51,7 @@ index a8584b4..693e9f8 100644
          }
          
          Log.i(TAG, "Starting game session for $packageName")
-@@ -153,14 +153,19 @@ class SessionService : Hilt_SessionService() {
+@@ -164,14 +164,19 @@ class SessionService : Hilt_SessionService() {
  
          refreshRateLock.apply(appSettings.refreshRateLock)
  
@@ -73,8 +73,8 @@ index a8584b4..693e9f8 100644
          sidebar.onGameLeave()
          refreshRateLock.release()
          session.unregister()
-@@ -170,6 +175,73 @@ class SessionService : Hilt_SessionService() {
-         currentPackage = null
+@@ -182,6 +187,73 @@ class SessionService : Hilt_SessionService() {
+         ThreeFingerStateService.update(this, null)
      }
  
 +    private fun applyBluetoothGamingAudio(packageName: String) {
@@ -147,7 +147,7 @@ index a8584b4..693e9f8 100644
      private fun applyAutoDnd() {
          if (!appSettings.autoDnd) return
          val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-@@ -217,5 +289,6 @@ class SessionService : Hilt_SessionService() {
+@@ -231,5 +303,6 @@ class SessionService : Hilt_SessionService() {
          const val TAG = "SessionService"
          const val ACTION_START = "game_start"
          const val EXTRA_PACKAGE_NAME = "package_name"

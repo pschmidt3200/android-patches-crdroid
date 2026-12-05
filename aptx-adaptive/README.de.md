@@ -87,7 +87,7 @@ garantiert keine konfliktfreie Anwendung lokaler Patches.
 |---|---|
 | `packages/modules/Bluetooth` | `f3fb97e5f1dd` |
 | `frameworks/base` | `c2382c14b024` |
-| `packages/apps/GameSpace` | `150c5b749b34` |
+| `packages/apps/GameSpace` | `7cf1e3074086` |
 | `device/oneplus/sm8750-common` | `c63ac897067e` |
 
 Die vollständigen Commit-IDs und Lizenzhinweise stehen in [NOTICE](NOTICE).
@@ -153,6 +153,7 @@ Um das Zusammenspiel der 4 Patches zu verstehen, folgt man der Audiokette von de
   Bildraten-Sperre bekommen (Spielstart und -ende, Einstellungen, Schnellkacheln). Der Patch
   sitzt jetzt daneben und ändert sonst nichts. Nur an den Quellen geprüft, noch nicht gebaut
   und nicht auf dem Gerät getestet.
+* **05.12.2026 (v2.2)** — Patch-Kontext an GameSpace `7cf1e3074086` angepasst. GameSpace aktualisiert beim Spielende jetzt auch den Zustand der Drei-Finger-Geste.
 
 ### 4. `crdroid_aptx_r2_2_property.patch`
 * **Ziel:** `device/oneplus/sm8750-common` (oder der geräteeigene Device-Tree)
