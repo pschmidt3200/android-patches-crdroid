@@ -133,6 +133,7 @@ Um das Zusammenspiel der 4 Patches zu verstehen, folgt man der Audiokette von de
 * **Rolle:** **Das Herzstück & der Protokoll-Treiber.**
 * **Was er tut:** Ermöglicht die aptX-Adaptive-Offload-Sitzung in crDroid ohne Software-Encoder-Bibliothek und baut die native Sitzungsanmeldung an Qualcomms AIDL Audio-HAL (`AptxAdaptiveConfiguration`) auf. Er verhandelt die AVDTP-Fähigkeiten (44.1 kHz, 48 kHz, 96 kHz) und steuert die Raten- und Latenzumschaltung direkt über den DSP.
 * **Wenn er weggelassen wird:** Es kann keine aptX-Adaptive-Sitzung starten; das System weicht auf normales aptX, AAC oder SBC aus.
+* **13.12.2026 (v2.3)** — Patch-Kontext an Bluetooth `2fac0d57bec2` angepasst. Upstream begrenzt in `btif_a2dp_source.cc` jetzt die AAC-Offload-Bitrate auf die MTU des Gegenübers. Der hinzugefügte Code ist unverändert.
 
 ### 2. `crdroid_framework_aptx_adaptive_offload.patch`
 * **Ziel:** `frameworks/base`

@@ -142,6 +142,7 @@ To understand how these patches work together, follow the audio chain from the a
 * **Role:** **The Engine & Protocol Driver.**
 * **What it does:** Allows aptX Adaptive offload session setup in crDroid without a software encoder binary and implements the native session initiation with Qualcomm's AIDL Audio HAL (`AptxAdaptiveConfiguration`). It negotiates AVDTP capabilities (44.1 kHz, 48 kHz, 96 kHz) and manages sample-rate switching directly with the DSP.
 * **If omitted:** No aptX Adaptive session can ever start; the system falls back to standard aptX, AAC, or SBC.
+* **2026-12-13 (v2.3)** — Updated the patch context for Bluetooth `2fac0d57bec2`, which now caps the AAC offload bit rate to the peer MTU in `btif_a2dp_source.cc`. The added code is unchanged.
 
 ### 2. `crdroid_framework_aptx_adaptive_offload.patch`
 * **Target:** `frameworks/base`
