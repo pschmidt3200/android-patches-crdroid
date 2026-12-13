@@ -1,8 +1,7 @@
 # Oplus Hardware Fixes
 
-Zwei Korrekturen für `hardware/oplus` auf **crDroid 17.0 (Android 17)**: Die
-LTPO-Einstellung zeigt jetzt die tatsächliche Panel-Konfiguration statt der letzten
-gespeicherten Auswahl, und die Touch-HAL prüft Treiber- und Binder-Antworten, anstatt
+Zwei Korrekturen für `hardware/oplus` auf **crDroid 17.0 (Android 17)**: Der
+LTPO-Schalter übernimmt eine Änderung erst, wenn das Panel sie bestätigt, und die Touch-HAL prüft Treiber- und Binder-Antworten, anstatt
 Erfolg anzunehmen.
 
 Keiner der beiden Patches schaltet eine Funktion ein, ändert eine Abtastrate oder fasst
@@ -11,7 +10,7 @@ Hardware nein sagt.
 
 ---
 
-> **crDroid-17.0-Fassung: am Gerät geprüft.** Diese Patches zielen auf crDroid 17.0 und lassen
+> **crDroid-17.0-Fassung: am Gerät geprüft (v2.0); die Kotlin-Portierung des LTPO-Patches in v2.2 ist nur am Quellstand geprüft.** Diese Patches zielen auf crDroid 17.0 und lassen
 > sich an den [`NOTICE`](NOTICE)-Referenzcommits sauber anwenden und zurücknehmen. Am 26.10.2026
 > wurden beide Korrekturen auf einem OnePlus 13 mit dem 17.0-Build des Maintainers vom
 > 25.10.2026 geprüft, gebaut aus diesem Repository auf Stand `4bdecab`; siehe *Prüfung*. Die
@@ -39,6 +38,15 @@ Seit crDroids Änderung vom 22.11.2026 folgt die Mindest-Bildrate (`min_fps`) de
 (1 bei LTPO an, 120 bei aus). Der Patch behält das bei: Sie wird geschrieben, sobald die
 LTPO-Maske bestätigt ist, und nur, wenn der Knoten beschreibbar ist — dieselbe Bedingung wie bei
 crDroid.
+
+**Seit v2.2 (13.12.2026):** crDroid hat die LTPO-App in Kotlin neu geschrieben und den Schalter
+nach *Einstellungen → Display* verlegt (`LtpoController`, Upstream `ef23b12`, `c6d295a`, `7c54b37`).
+Upstream zeigt jetzt selbst den Zustand des Panels und speichert eine Auswahl erst nach
+erfolgreichem Schreiben. Der Patch ergänzt, was noch fehlt: Nach dem Schreiben wird die Maske
+zurückgelesen und muss genau dem geschriebenen Wert entsprechen (auch einer gespeicherten,
+abweichenden Maske für „an“). Erst dann werden `min_fps`, der Idle-Timer von SurfaceFlinger und
+die gespeicherte Auswahl gesetzt. Ist die Maske nicht lesbar oder fehlerhaft, wird der Schalter
+nicht angeboten, statt „aus“ anzuzeigen.
 
 ### Touch-HAL: bei Fehlern anhalten statt Erfolg melden
 

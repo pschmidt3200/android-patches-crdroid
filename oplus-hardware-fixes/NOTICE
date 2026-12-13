@@ -7,7 +7,7 @@ This distribution contains source-code diffs for crDroid branch 17.0 (Android 17
 Other ROMs are outside the current scope. It is not a ROM image and contains no
 vendor binaries, firmware or driver source. Both patches only add validation and
 read-back logic to code that already exists in the tree: the Lineage touch HAL
-implementation for Oplus devices and the LTPO settings activity. No kernel node,
+implementation for Oplus devices and the LTPO switch controller. No kernel node,
 driver, panel configuration or touch sampling rate is changed, and no feature is
 enabled that was not enabled before.
 
@@ -29,18 +29,28 @@ changes and on boot restore. The LTPO patch keeps that behaviour: the minimum re
 written after the LTPO config has been written and read back, and only if the node is writable,
 as in crDroid. This rebased edition has not been verified on a device yet.
 
+Rebased 2026-12-13: crDroid rewrote the LTPO app in Kotlin and moved the switch into the
+Display settings (ef23b12, c6d295a), and disables the SurfaceFlinger idle timer while LTPO is
+on (7c54b37). The Java settings screen the patch changed no longer exists. The patch now
+changes LtpoController.kt and Utils.kt: after a write the adfr_config mask must read back
+exactly as written before min_fps, the idle timer property and the stored selection follow,
+and an unreadable or malformed mask hides the switch. The touch patch is unchanged.
+Source-checked only (apply and reverse at the reference commit and on branch 17.0); not built
+and not yet verified on a device.
+
 Reference repository, commit and public source (as used by crDroid branch 17.0):
-  hardware/oplus                7b5c1335ea5dd65e18b088b18db242bd00182297  https://github.com/crdroidandroid/android_hardware_oplus
+  hardware/oplus                7c54b379335ba9ecf7d8f1f44d3779d545e64a46  https://github.com/crdroidandroid/android_hardware_oplus
 
 WHAT THE PATCHES DO
 
 crdroid_oplus_ltpo_readback.patch
-  The LTPO settings screen reads the panel's current adfr_config mask when it is
-  opened and on resume, instead of showing the last stored preference. A missing
-  or malformed response disables the toggle rather than presenting a stored wish
-  as the current state. Writing, flushing, closing and an exact read-back of the
-  mask must all succeed before a selection is stored; on failure the screen shows
-  the actual configuration value where it can be read.
+  After writing the panel's adfr_config mask, the LTPO controller reads it back.
+  Only an exact match with the value just written confirms the change; then the
+  minimum refresh rate, the SurfaceFlinger idle timer property and the stored
+  selection follow. A failed write or read-back leaves them unchanged and reports
+  the switch change as failed. A missing or malformed mask is treated as unknown,
+  not as "off", and the switch is not offered. Read and write errors caused by
+  missing permissions are handled like I/O errors.
 
 crdroid_oplus_touch_error_handling.patch
   GloveMode checks the Binder status, negative driver write responses and the read

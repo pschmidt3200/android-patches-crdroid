@@ -1,8 +1,7 @@
 # Oplus Hardware Fixes
 
 Two correctness fixes for `hardware/oplus` on **crDroid 17.0 (Android 17)**: the LTPO
-settings screen now shows the panel's real configuration instead of the last stored
-preference, and the touch HAL validates driver and Binder responses instead of assuming
+switch accepts a change only after the panel confirms it, and the touch HAL validates driver and Binder responses instead of assuming
 they succeeded.
 
 Neither patch enables a feature, changes a sampling rate or touches a kernel node. They
@@ -10,7 +9,7 @@ make existing code tell the truth when the hardware says no.
 
 ---
 
-> **crDroid 17.0 edition: device-verified.** These patches target crDroid 17.0 and apply and
+> **crDroid 17.0 edition: device-verified (v2.0); the Kotlin port of the LTPO patch in v2.2 is source-checked only.** These patches target crDroid 17.0 and apply and
 > revert cleanly at the [`NOTICE`](NOTICE) reference commits. On 2026-10-26 both fixes were
 > checked on a OnePlus 13 running the maintainer's crDroid 17.0 build of 2026-10-25, made from
 > this repository at commit `4bdecab`; see *Verification*. The 16.0 edition stays on branch
@@ -35,6 +34,14 @@ your back.
 Since crDroid's change of 2026-11-22 the minimum refresh rate (`min_fps`) follows the LTPO
 switch (1 with LTPO on, 120 off). The patch keeps that: it is written once the LTPO mask has
 been confirmed, and only if the node is writable — the same condition crDroid uses.
+
+**Since v2.2 (2026-12-13):** crDroid rewrote the LTPO app in Kotlin and moved the switch
+into *Settings → Display* (`LtpoController`, upstream `ef23b12`, `c6d295a`, `7c54b37`). Upstream
+now already shows the panel state and stores a selection only after a successful write. The
+patch adds what is still missing: after writing, the mask is read back and must equal the
+value just written (including a stored non-default enabled mask). Only then are `min_fps`,
+the SurfaceFlinger idle timer and the stored selection updated. If the mask cannot be read
+or is malformed, the switch is not offered instead of showing "off".
 
 ### Touch HAL: stop on failure instead of reporting success
 

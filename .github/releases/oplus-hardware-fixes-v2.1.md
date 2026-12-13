@@ -1,5 +1,8 @@
 # Oplus Hardware Fixes v2.1
 
+> **Superseded.** This is an older release, replaced by [Oplus Hardware Fixes v2.2](https://github.com/pschmidt3200/android-patches-crdroid/releases/tag/oplus-hardware-fixes-v2.2).
+> Use the newest `oplus-hardware-fixes` release unless you need exactly this revision. Deutsch: Ältere Version, ersetzt durch Oplus Hardware Fixes v2.2.
+
 Second edition for **crDroid 17.0 / Android 17**. Version 2.x is the crDroid 17.0 line; this edition replaces [`oplus-hardware-fixes-v2.0`](https://github.com/pschmidt3200/android-patches-crdroid/releases/tag/oplus-hardware-fixes-v2.0).
 
 Two correctness fixes for `hardware/oplus`: the LTPO settings screen shows the panel's real configuration instead of the last stored preference, and the touch HAL validates driver and Binder responses instead of assuming they succeeded.
