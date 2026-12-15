@@ -16,7 +16,7 @@ BBRv1 (`bbr`) and other congestion controllers remain available.
 > 17.0 and apply and revert cleanly at the [`NOTICE`](NOTICE) reference commits. On 2026-10-26,
 > a OnePlus 13 ran the maintainer's crDroid 17.0 build of 2026-10-25 (made from this repository
 > at commit `4bdecab`) with the [bbrv3-experimental](../bbrv3-experimental/) series, whose first
-> two patches are byte-identical to this module's; `bbr3` was the default congestion control and
+> two patches matched this module at that commit. `bbr3` was the default congestion control and
 > all established TCP connections used it; see *Packaging and validation*. The 16.0 edition
 > stays on branch
 > [`16.0`](https://github.com/pschmidt3200/android-patches-crdroid/tree/16.0/bbrv3).
@@ -48,7 +48,7 @@ The real kernel Kconfig tool resolved `gki_defconfig` with both
 `vendor/sun_perf.config` and `vendor/oplus/sun_perf.config`: the default changed
 from `cubic` to `bbr3`, with BBRv3 built in. After installing a new build, check
 `/proc/sys/net/ipv4/tcp_congestion_control`; runtime tuning can override the
-kernel default. Device verification remains pending.
+kernel default.
 
 ## Algorithm status, checked 2026-10-03
 
@@ -85,11 +85,17 @@ Google's tree; `3` overlapped `TCP_ECN_OK|TCP_ECN_QUEUE_CWR` and kept ECT on pur
 ACKs and retransmissions of ECN connections. An experimental update of the algorithm
 is kept apart in the testing-only module [bbrv3-experimental](../bbrv3-experimental/).
 
-Source and helper validation is fully verified:
+The 2026-12-15 update anchors the default selection to the list of TCP algorithms in
+`net/ipv4/Kconfig`. It no longer depends on `TCP_MD5SIG` following that list, so it
+also works with the new `TCP_SIGPOOL` and `TCP_AO` options. The kernel changes are
+identical to v2.0.
 
+- On `8dc24ab4282d` with both `sun_perf.config` fragments, the default changed from
+  `cubic` to `bbr3`. Android Clang `r563880c` compiled all seven affected TCP objects
+  for ARM64 without warnings (2026-12-15).
 - 34 of 34 helper tests (`test-apply-script.sh bbrv3`) passed cleanly.
-- Strict apply and reverse (2/2 patches) on reference commit `48baf0c723f8` and current branch `17.0` (`check-reference.sh`, 2026-10-20);
-  before that on the 16.0 commit `b69d2cc667dd`.
+- Strict apply and reverse (2/2 patches) on both `48baf0c723f8` and `8dc24ab4282d`
+  (`17.0`, `check-reference.sh`, 2026-12-15). The 16.0 edition was checked on `b69d2cc667dd`.
 - Successful core-patch dry-run simulation against the local OnePlus `sm8750` kernel tree.
 - Combined BBRv3 core application with the corrected SUSFS upstream patch verified in an isolated kernel index,
   for the 16.0 kernel and for the 17.0 kernel `48baf0c723f8` (2026-10-20).
@@ -103,8 +109,8 @@ kernel symbols (`bbr3_*`) are loaded, and all active TCP sockets (`ss -tin`) run
 `net.ipv4.tcp_congestion_control = bbr3`, available `reno bbr bbr3 cubic`, and `ss -tin`
 showed `bbr3` on all 29 established connections, including NAT64 destinations. That build
 used the testing-only [bbrv3-experimental](../bbrv3-experimental/) series instead
-(`/sys/module/tcp_bbr3/version` = `3-2026x`), whose patches 1 and 2 are byte-identical to this
-module's two patches. The check therefore confirms these shared patches (registration and
+(`/sys/module/tcp_bbr3/version` = `3-2026x`), whose first two patches matched this
+module at that commit. The check therefore confirms these shared patches (registration and
 default), not this module's unchanged algorithm alone.
 
 Source checks do not measure throughput or latency. Module checks run on GitHub Actions on every push.

@@ -9,7 +9,7 @@
 Das Modul enthält eine vollständige Serie für **crDroid 17.0** und dessen OnePlus-
 `sm8750`-Kernel (Android 15 / Linux 6.6):
 
-1. `patches/bbrv3-android15-6.6.patch` — der BBRv3-Kern, bytegleich mit `bbrv3` v1.2.
+1. `patches/bbrv3-android15-6.6.patch` — der BBRv3-Kern, bytegleich mit dem Kern in `bbrv3`.
 2. `patches/bbrv3-default-android15-6.6.patch` — baut BBRv3 fest ein und wählt `bbr3`
    als TCP-Standard, bytegleich mit dem Zusatzpatch aus `bbrv3`.
 3. `patches/bbrv3-2026-experimental-android15-6.6.patch` — **das Experiment**: Googles
@@ -105,10 +105,14 @@ Zurücknehmen und erneutes Anwenden mit Fuzz 0 auf dem Kern v1.1 und v1.2, jewei
 und ohne Zusatzpatch; ARM64-Kompilierung von `tcp_bbr3.o` und den berührten TCP-Objekten
 mit Android-Clang `r563880c`, ohne Warnungen. Die paketierte Datei unterscheidet sich
 von der geprüften nur im Kommentarkopf und in einem Code-Kommentar.
-Am 17.0-Referenz-Commit `48baf0c723f8` lassen sich alle drei Patches mit `check-reference.sh`
-sauber anwenden und zurücknehmen (20.10.2026); eine eigene ARM64-Kompilierung
-gab es für 17.0 nicht, der 17.0-ROM-Build des Maintainers vom 25.10.2026 hat die Reihe aber in
-den unter *Messungen* geprüften Kernel gebaut.
+Am 15.12.2026 wurde Patch 1 an die neuen Optionen hinter `DEFAULT_TCP_CONG` in
+`net/ipv4/Kconfig` angepasst. Die Änderungen am Kernel sind identisch mit v2.0.
+Auf beiden 17.0-Commits `48baf0c723f8` und `8dc24ab4282d` konnte `check-reference.sh`
+alle drei Patches sauber anwenden und zurücknehmen. Auf `8dc24ab4282d` mit
+`gki_defconfig` und beiden `sun_perf.config`-Fragmenten war `bbr3` der Standard.
+Android-Clang `r563880c` kompilierte alle sieben betroffenen TCP-Objekte für ARM64
+ohne Warnungen. Die Geräteergebnisse unter *Messungen* beziehen sich auf das ROM
+vom 25.10.2026.
 
 ## Lizenz
 

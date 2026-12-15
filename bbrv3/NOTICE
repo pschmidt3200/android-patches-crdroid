@@ -1,10 +1,13 @@
 BBRv3 maintained source-patch edition for crDroid 17.0 / OnePlus sm8750.
 Prepared 2026-10-03; Android15 Linux6.6 kernel baseline.
-crDroid 17.0 edition, 2026-10-20: strict apply and reverse at the reference commits in this
-NOTICE. Device check on a OnePlus 13 on 2026-10-26 (crDroid 17.0 build of 2026-10-25,
+2026-12-15: Adjusted only the DEFAULT_TCP_CONG hunk context in net/ipv4/Kconfig.
+Strict apply and reverse on the reference below and on 17.0 at 8dc24ab4282d.
+The added and removed kernel lines are unchanged from v2.0.
+
+Device check on a OnePlus 13 on 2026-10-26 (crDroid 17.0 build of 2026-10-25,
 repository commit 4bdecab): bbr3 is the default congestion control and all established TCP
 connections use it. That build used the testing-only bbrv3-experimental series, whose
-patches 1 and 2 are byte-identical to this module's two patches.
+first two patches matched this module at that commit.
 The crDroid 16.0 edition is kept on branch 16.0 of this repository.
 
 Reference repository, commit and source:
@@ -15,7 +18,7 @@ Commit: 41ae18b35d20e0c6ac04116785a4a1089528ae94
 Path: common/bbrv3/0001-net-tcp-backport-BBRv3-to-android15-6.6.patch
 Original SHA256: b1d39b1469a7cfb4ce800cba6e21526b99985791e981d57c49c5db1b003008b6
 Maintained input SHA256: 0bd056dd15180eeac24c662780992469deeccb218e50c47fab3a6b2a7fe61146
-Repository edition SHA256: 2cd4ff7c88d64810c85ab53ccc6b67bc5e9206a18a940b0ef0fd7e9ae806a554
+Repository edition SHA256: d3a21dbd9eb41813bf324f16ccccbced6eef2ff7653b4dead4d2661b81224908
   (v1.0/v1.1 edition: d6f0e7a5e2d6f53bc841b4afc2af8a5f2abe7945a39baf110d27aa74b4d15674)
 Backport mail author: fatalcoder524; original patch commit 3bf381592fa3e5196bff1253505ce8265cbe1f3f.
 BBR core MODULE_AUTHOR entries: Van Jacobson, Neal Cardwell, Yuchung Cheng,

@@ -86,7 +86,7 @@ ANDROID_ROOT="$(cd "$1" && pwd)"
 
 # Module patches and their target repositories.
 PATCHES=(
-    "kernel/oneplus/sm8750:bbrv3-android15-6.6.patch:TCP BBRv3 Android15 Linux6.6 core (same as bbrv3 v1.2)"
+    "kernel/oneplus/sm8750:bbrv3-android15-6.6.patch:TCP BBRv3 Android15 Linux6.6 core (same as the bbrv3 module)"
     "kernel/oneplus/sm8750:bbrv3-default-android15-6.6.patch:Build BBRv3 in and select bbr3 as the TCP default"
     "kernel/oneplus/sm8750:bbrv3-2026-experimental-android15-6.6.patch:EXPERIMENTAL: Google BBRv3 2026 update on top of the core"
 )

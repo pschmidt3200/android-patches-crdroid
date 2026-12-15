@@ -16,8 +16,8 @@ BBRv1 (`bbr`) und die anderen Algorithmen bleiben verfügbar.
 > crDroid 17.0 und lassen sich an den [`NOTICE`](NOTICE)-Referenzcommits sauber anwenden und
 > zurücknehmen. Am 26.10.2026 lief auf einem OnePlus 13 der 17.0-Build des Maintainers vom
 > 25.10.2026 (gebaut aus diesem Repository auf Stand `4bdecab`) mit der Testreihe
-> [bbrv3-experimental](../bbrv3-experimental/), deren erste zwei Patches mit denen dieses Moduls
-> bytegleich sind; `bbr3` war Standard-Algorithmus, und alle bestehenden TCP-Verbindungen
+> [bbrv3-experimental](../bbrv3-experimental/), deren erste zwei Patches damals mit denen
+> dieses Moduls übereinstimmten. `bbr3` war Standard-Algorithmus, und alle bestehenden TCP-Verbindungen
 > nutzten ihn; siehe *Verpackung und Prüfstatus*. Die 16.0-Fassung bleibt auf dem Branch
 > [`16.0`](https://github.com/pschmidt3200/android-patches-crdroid/tree/16.0/bbrv3).
 
@@ -48,7 +48,7 @@ Das echte Kernel-Kconfig-Werkzeug hat `gki_defconfig` mit
 `vendor/sun_perf.config` und `vendor/oplus/sun_perf.config` aufgelöst:
 zuvor `cubic`, danach `bbr3`, BBRv3 fest eingebaut. Nach Installation eines
 neuen Builds `/proc/sys/net/ipv4/tcp_congestion_control` prüfen;
-Laufzeittuning kann den Kernelstandard überschreiben. Geräteabnahme bleibt offen.
+Laufzeittuning kann den Kernelstandard überschreiben.
 
 ## Algorithmusstand, geprüft am 03.10.2026
 
@@ -82,11 +82,17 @@ wie bei Google; `3` überschnitt sich mit `TCP_ECN_OK|TCP_ECN_QUEUE_CWR` und lie
 reinen ACKs und Wiederholungen von ECN-Verbindungen stehen. Ein experimentelles Update des
 Algorithmus liegt getrennt im Testmodul [bbrv3-experimental](../bbrv3-experimental/).
 
-Die Quell- und Helferprüfungen sind vollständig verifiziert:
+Seit dem 15.12.2026 orientiert sich der Patch in `net/ipv4/Kconfig` an der Liste der
+TCP-Algorithmen. Damit funktioniert er auch dann, wenn zwischen der Liste und
+`TCP_MD5SIG` die neuen Optionen `TCP_SIGPOOL` und `TCP_AO` stehen. Die Änderungen
+am Kernel sind identisch mit v2.0.
 
+- Auf `8dc24ab4282d` mit beiden `sun_perf.config`-Fragmenten wechselte der Standard
+  von `cubic` auf `bbr3`. Android-Clang `r563880c` kompilierte alle sieben betroffenen
+  TCP-Objekte für ARM64 ohne Warnungen (15.12.2026).
 - 34 von 34 Tests im Helfer-Test (`test-apply-script.sh bbrv3`) erfolgreich.
-- Strikte Vorwärts- und Rückwärtsanwendung (2/2 Patches) auf Referenz-Commit `48baf0c723f8` und aktuellem Branch `17.0`
-  (`check-reference.sh`, 20.10.2026); davor auf dem 16.0-Commit `b69d2cc667dd`.
+- Strikte Vorwärts- und Rückwärtsanwendung (2/2 Patches) auf `48baf0c723f8` und `8dc24ab4282d`
+  (`17.0`, `check-reference.sh`, 15.12.2026). Die 16.0-Fassung wurde auf `b69d2cc667dd` geprüft.
 - Fehlerfreie Core-Patch-Dry-Run-Simulation gegen den lokalen OnePlus-`sm8750`-Kernelbaum.
 - Gemeinsame Anwendung des BBRv3-Core mit der korrigierten SUSFS-Upstream-Patchdatei im isolierten Kernelindex verifiziert,
   für den 16.0-Kernel und den 17.0-Kernel `48baf0c723f8` (20.10.2026).
@@ -101,7 +107,7 @@ BBRv3 ist als Standard-Algorithmus aktiv (`net.ipv4.tcp_congestion_control = bbr
 `ss -tin` zeigte `bbr3` auf allen 29 bestehenden Verbindungen, auch zu NAT64-Zielen. Dieser
 Build nutzte stattdessen die Testreihe [bbrv3-experimental](../bbrv3-experimental/)
 (`/sys/module/tcp_bbr3/version` = `3-2026x`), deren Patches 1 und 2 mit den beiden Patches
-dieses Moduls bytegleich sind. Die Prüfung belegt deshalb diese gemeinsamen Patches
+dieses Moduls damals übereinstimmten. Die Prüfung belegt deshalb diese gemeinsamen Patches
 (Registrierung und Standard), nicht allein den unveränderten Algorithmus dieses Moduls.
 
 Quellprüfungen belegen keine Durchsatz- oder Latenzgewinne. Modulprüfungen laufen bei jedem
