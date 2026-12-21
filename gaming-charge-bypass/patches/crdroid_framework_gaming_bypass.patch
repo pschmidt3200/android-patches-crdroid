@@ -1,5 +1,5 @@
 # Target repository: frameworks/base
-# Checked against frameworks/base c2382c14b024f5701071d31d9cc8fe1401dc9a88 (crDroid 17.0).
+# Checked against frameworks/base 909016409ff246166fedb34d7e9972e8ddf11bd7 (crDroid 17.0).
 # Clean-Room Implementation: Gaming Lade-Bypass & Touch Game-Mode (MODE_GAME)
 # Saves and restores full charging mode, limit, and enabled state via HealthInterface.
 # Dynamic ContentObserver enables instant toggle during active game sessions.
@@ -15,7 +15,7 @@
 # recovery are serialized across threads.
 #
 diff --git a/services/core/java/com/android/server/wm/GameStateDispatcher.java b/services/core/java/com/android/server/wm/GameStateDispatcher.java
-index 967ceb0842799a123093636e62faa213795bcf09..9ec9bcb948ef89228988340683a12272395f8512 100644
+index 6a872614cf928c4d5b75260febf6febbf622a095..af3a6b10368c4051d92c3dc3586b1502b06c34fe 100644
 --- a/services/core/java/com/android/server/wm/GameStateDispatcher.java
 +++ b/services/core/java/com/android/server/wm/GameStateDispatcher.java
 @@ -17,18 +17,30 @@ package com.android.server.wm;
@@ -48,7 +48,7 @@ index 967ceb0842799a123093636e62faa213795bcf09..9ec9bcb948ef89228988340683a12272
 +
  class GameStateDispatcher {
      private static final String TAG = "GameStateDispatcher";
-     private static final String GAME_SPACE_PACKAGE = "io.chaldeaprjkt.gamespace";
+     private static final String GAME_SPACE_PACKAGE = "com.crdroid.gamespace";
 @@ -40,26 +52,170 @@ class GameStateDispatcher {
      private static final String EXTRA_PACKAGE_NAME = "package_name";
      private static final String KEY_GAMING_MODE_ACTIVE = "ax_gaming_mode_active";
@@ -158,9 +158,8 @@ index 967ceb0842799a123093636e62faa213795bcf09..9ec9bcb948ef89228988340683a12272
 +            if (saved != null && saved.isEmpty()) throw new IllegalStateException("Empty charging recovery row");
 +            return saved;
 +        }
-     }
- 
--    void dispatchGameState(boolean active, String packageName) {
++    }
++
 +    private boolean restoreInterruptedBypass() {
 +        String saved;
 +        try {
@@ -211,8 +210,9 @@ index 967ceb0842799a123093636e62faa213795bcf09..9ec9bcb948ef89228988340683a12272
 +        } catch (RuntimeException e) {
 +            Slog.w(TAG, "Charging preference unavailable; keeping the recovery record", e);
 +        }
-+    }
-+
+     }
+ 
+-    void dispatchGameState(boolean active, String packageName) {
 +    synchronized void dispatchGameState(boolean active, String packageName) {
 +        if (active && !mIsGameActive) mGameStartBatteryLevel = batteryLevel();
 +        if (!active) mGameStartBatteryLevel = -1;
@@ -225,7 +225,7 @@ index 967ceb0842799a123093636e62faa213795bcf09..9ec9bcb948ef89228988340683a12272
          updateBypassCharge(active);
      }
  
-@@ -113,22 +269,27 @@ class GameStateDispatcher {
+@@ -141,22 +297,27 @@ class GameStateDispatcher {
  
      private void updateBypassCharge(boolean active) {
          if (active) {
@@ -265,7 +265,7 @@ index 967ceb0842799a123093636e62faa213795bcf09..9ec9bcb948ef89228988340683a12272
      }
  
      private boolean bypassChargeEnabled() {
-@@ -136,17 +297,89 @@ class GameStateDispatcher {
+@@ -164,17 +325,89 @@ class GameStateDispatcher {
                  KEY_BYPASS_CHARGE_ENABLED, 0, UserHandle.USER_CURRENT) == 1;
      }
  
@@ -308,9 +308,7 @@ index 967ceb0842799a123093636e62faa213795bcf09..9ec9bcb948ef89228988340683a12272
 +                    || !saved.equals(readBypassRestore())) {
 +                Slog.w(TAG, "Not engaging bypass: charging state could not be saved");
 +                return;
-             }
--        } catch (Exception e) {
--            Slog.w(TAG, "Failed to get charging limit", e);
++            }
 +            // Configure the target before enabling the controller. Its settings
 +            // acknowledgement is not proof of battery current or hardware bypass.
 +            if (!health.setMode(HealthInterface.MODE_LIMIT) || !health.setLimit(targetLimit)
@@ -350,7 +348,9 @@ index 967ceb0842799a123093636e62faa213795bcf09..9ec9bcb948ef89228988340683a12272
 +                    || readBypassRestore() != null) {
 +                Slog.w(TAG, "Charging settings restored; recovery record cleanup pending");
 +                return false;
-+            }
+             }
+-        } catch (Exception e) {
+-            Slog.w(TAG, "Failed to get charging limit", e);
 +            Slog.i(TAG, "Charging settings restored: mode=" + mSavedChargingMode
 +                    + " limit=" + mSavedChargingLimit + " enabled=" + mWasChargingControlEnabled);
 +            return true;
@@ -362,7 +362,7 @@ index 967ceb0842799a123093636e62faa213795bcf09..9ec9bcb948ef89228988340683a12272
      }
  
      private int batteryLevel() {
-@@ -157,25 +390,4 @@ class GameStateDispatcher {
+@@ -185,25 +418,4 @@ class GameStateDispatcher {
          return batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
      }
  

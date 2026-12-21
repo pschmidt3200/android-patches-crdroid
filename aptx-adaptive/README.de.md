@@ -87,7 +87,7 @@ garantiert keine konfliktfreie Anwendung lokaler Patches.
 |---|---|
 | `packages/modules/Bluetooth` | `f3fb97e5f1dd` |
 | `frameworks/base` | `c2382c14b024` |
-| `packages/apps/GameSpace` | `7cf1e3074086` |
+| `packages/apps/GameSpace` | `3f58a1eff7b9` |
 | `device/oneplus/sm8750-common` | `c63ac897067e` |
 
 Die vollständigen Commit-IDs und Lizenzhinweise stehen in [NOTICE](NOTICE).
@@ -155,6 +155,7 @@ Um das Zusammenspiel der 4 Patches zu verstehen, folgt man der Audiokette von de
   sitzt jetzt daneben und ändert sonst nichts. Nur an den Quellen geprüft, noch nicht gebaut
   und nicht auf dem Gerät getestet.
 * **05.12.2026 (v2.2)** — Patch-Kontext an GameSpace `7cf1e3074086` angepasst. GameSpace aktualisiert beim Spielende jetzt auch den Zustand der Drei-Finger-Geste.
+* **21.12.2026** — Auf GameSpace `3f58a1eff7b9` portiert. Upstream hat das Paket in `com.crdroid.gamespace` umbenannt und die Einstellungen auf Compose umgestellt. Spielstart/-ende, Einstellungsschlüssel und Schnellkachel sind unverändert; die Einstellungsgruppe ist in Compose neu umgesetzt, ihre Texte stehen in `gaming_audio.xml`. Nur an den Quellen geprüft, noch nicht gebaut und nicht auf dem Gerät getestet.
 
 ### 4. `crdroid_aptx_r2_2_property.patch`
 * **Ziel:** `device/oneplus/sm8750-common` (oder der geräteeigene Device-Tree)

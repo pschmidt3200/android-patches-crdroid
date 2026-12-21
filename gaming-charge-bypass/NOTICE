@@ -27,8 +27,8 @@ files you patch.
 
 Upstream repositories and the tree state the diffs were generated against:
 
-  frameworks/base          c2382c14b024f5701071d31d9cc8fe1401dc9a88  https://github.com/crdroidandroid/android_frameworks_base
-  packages/apps/GameSpace  6ee68e38389c30454e5626aa9a048d2617542382  https://github.com/crdroidandroid/android_packages_apps_GameSpace
+  frameworks/base          909016409ff246166fedb34d7e9972e8ddf11bd7  https://github.com/crdroidandroid/android_frameworks_base
+  packages/apps/GameSpace  3f58a1eff7b9c7ba6a09003a5835487e6adcf29f  https://github.com/crdroidandroid/android_packages_apps_GameSpace
 
 DEVICE VERIFICATION, AND ITS LIMITS
 
@@ -37,6 +37,15 @@ Device-verified on a OnePlus 13 on 2026-10-20 (both threshold modes, pause at th
 restore on game exit); also built into the maintainer's crDroid 17.0 ROM of 2026-10-22
 (repository commit 4bdecab). The crDroid 16.0
 edition is kept on branch 16.0 of this repository.
+
+Rebased 2026-12-21: crDroid renamed GameSpace to com.crdroid.gamespace. In frameworks/base
+(89d71d57) GameStateDispatcher now names the new package and gained restartGameSession and a
+per-user stop; the framework patch only moved its context, the added code is identical. The
+GameSpace settings moved to Compose, so the threshold option is reimplemented there (in the
+bypass charging block, Settings.System bypass_charge_limit as before) and the strings stay in
+charging_limit.xml. Source-checked only (apply and reverse at the reference commits and on
+branch 17.0, also together with the aptx-adaptive GameSpace patch); not built and not yet
+verified on a device.
 
 Verified on a OnePlus 13 running crDroid 16.0, in eight charge-pause
 cycles across four games, plus a reboot while a game was in the foreground:

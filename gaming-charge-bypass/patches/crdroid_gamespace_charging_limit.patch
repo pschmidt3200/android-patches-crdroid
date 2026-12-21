@@ -1,26 +1,90 @@
 # Target repository: packages/apps/GameSpace
+# Checked against packages/apps/GameSpace 3f58a1eff7b9c7ba6a09003a5835487e6adcf29f (crDroid 17.0).
 # Settings.System bypass_charge_limit: 0 = game-start level (minimum 70), otherwise 70..100 percent.
-diff --git a/app/src/main/java/io/chaldeaprjkt/gamespace/settings/SettingsFragment.kt b/app/src/main/java/io/chaldeaprjkt/gamespace/settings/SettingsFragment.kt
---- a/app/src/main/java/io/chaldeaprjkt/gamespace/settings/SettingsFragment.kt
-+++ b/app/src/main/java/io/chaldeaprjkt/gamespace/settings/SettingsFragment.kt
-@@ -81,8 +81,13 @@
-             SystemProperties.getBoolean("persist.sys.battery_bypass_supported", false)
- 
-         if (!isBypassSupported) {
--            findPreference<PreferenceCategory>("in_game_preferences")
--                ?.removePreference(findPreference("bypass_charge_enabled")!!)
-+            val inGamePreferences = findPreference<PreferenceCategory>("in_game_preferences")
-+            findPreference<Preference>("bypass_charge_limit")?.let {
-+                inGamePreferences?.removePreference(it)
-+            }
-+            findPreference<Preference>("bypass_charge_enabled")?.let {
-+                inGamePreferences?.removePreference(it)
+diff --git a/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt b/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt
+index beece79..cfcc305 100644
+--- a/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt
++++ b/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt
+@@ -123,6 +123,19 @@ private fun InGameSettings(viewModel: SettingsViewModel, prefs: SharedPreference
+     val heatBatteryMode by prefs.booleanState(AppSettings.KEY_HEAT_BATTERY_MODE, false)
+     val context = LocalContext.current
+     val bypassCharge by viewModel.bypassCharge.collectAsState()
++    // Settings.System bypass_charge_limit, read by the framework's GameStateDispatcher:
++    // 0 = battery level at game start (minimum 70), otherwise a fixed 70..100 percent.
++    var bypassChargeLimit by remember {
++        mutableStateOf(
++            android.provider.Settings.System.getInt(
++                context.contentResolver, KEY_BYPASS_CHARGE_LIMIT, 0
++            ).toString()
++        )
++    }
++    val bypassLimitOptions = options(
++        R.array.bypass_charge_limit_entries,
++        R.array.bypass_charge_limit_values,
++    )
+     val noLock = stringResource(R.string.refresh_rate_lock_none)
+     val rateOptions = listOf("0" to noLock) + viewModel.refreshRates.map {
+         it.toString() to stringResource(R.string.refresh_rate_lock_entry, it)
+@@ -173,12 +186,27 @@ private fun InGameSettings(viewModel: SettingsViewModel, prefs: SharedPreference
+             item {
+                 SwitchPreference(
+                     title = stringResource(R.string.bypass_charge_enabled_title),
+-                    summary = stringResource(R.string.bypass_charge_enabled_summary),
++                    summary = stringResource(R.string.bypass_charge_gaming_summary),
+                     icon = R.drawable.ic_battery_charging_full,
+                     checked = bypassCharge,
+                     onCheckedChange = viewModel::setBypassCharge,
+                 )
+             }
++            item {
++                ListPreference(
++                    title = stringResource(R.string.bypass_charge_limit_title),
++                    icon = R.drawable.ic_battery_charging_full,
++                    options = bypassLimitOptions,
++                    value = bypassChargeLimit.takeIf { v -> bypassLimitOptions.any { it.first == v } } ?: "0",
++                    onValueChange = {
++                        android.provider.Settings.System.putInt(
++                            context.contentResolver, KEY_BYPASS_CHARGE_LIMIT, it.toInt()
++                        )
++                        bypassChargeLimit = it
++                    },
++                    enabled = bypassCharge,
++                )
 +            }
          }
+         if (viewModel.fastChargeSupported) {
+             item {
+@@ -526,6 +554,8 @@ private fun LibrarySettings(
+     }
+ }
  
-         if (!hasVibrator()) {
++private const val KEY_BYPASS_CHARGE_LIMIT = "bypass_charge_limit"
++
+ @Composable
+ private fun options(labels: Int, values: Int): List<Pair<String, String>> =
+     stringArrayResource(values).zip(stringArrayResource(labels))
+diff --git a/app/src/main/res/values-de-rDE/charging_limit.xml b/app/src/main/res/values-de-rDE/charging_limit.xml
+new file mode 100644
+index 0000000..8d9b09f
+--- /dev/null
++++ b/app/src/main/res/values-de-rDE/charging_limit.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="bypass_charge_limit_title">Ladepause ab</string>
++    <string name="bypass_charge_limit_game_start">Akkustand bei Spielstart (mindestens 70 %)</string>
++    <string name="bypass_charge_gaming_summary">Während des Spiels bis zum gewählten Akkustand laden, dann das Laden pausieren. Nach dem Spiel gelten wieder die normalen Ladeeinstellungen.</string>
++    <string-array name="bypass_charge_limit_entries">
++        <item>@string/bypass_charge_limit_game_start</item>
++        <item>70 %</item>
++        <item>80 %</item>
++        <item>90 %</item>
++        <item>100 %</item>
++    </string-array>
++</resources>
 diff --git a/app/src/main/res/values/charging_limit.xml b/app/src/main/res/values/charging_limit.xml
 new file mode 100644
+index 0000000..9f01758
 --- /dev/null
 +++ b/app/src/main/res/values/charging_limit.xml
 @@ -0,0 +1,20 @@
@@ -44,43 +108,3 @@ new file mode 100644
 +        <item>100</item>
 +    </string-array>
 +</resources>
-diff --git a/app/src/main/res/values-de-rDE/charging_limit.xml b/app/src/main/res/values-de-rDE/charging_limit.xml
-new file mode 100644
---- /dev/null
-+++ b/app/src/main/res/values-de-rDE/charging_limit.xml
-@@ -0,0 +1,13 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<resources>
-+    <string name="bypass_charge_limit_title">Ladepause ab</string>
-+    <string name="bypass_charge_limit_game_start">Akkustand bei Spielstart (mindestens 70 %)</string>
-+    <string name="bypass_charge_gaming_summary">Während des Spiels bis zum gewählten Akkustand laden, dann das Laden pausieren. Nach dem Spiel gelten wieder die normalen Ladeeinstellungen.</string>
-+    <string-array name="bypass_charge_limit_entries">
-+        <item>@string/bypass_charge_limit_game_start</item>
-+        <item>70 %</item>
-+        <item>80 %</item>
-+        <item>90 %</item>
-+        <item>100 %</item>
-+    </string-array>
-+</resources>
-diff --git a/app/src/main/res/xml/root_preferences.xml b/app/src/main/res/xml/root_preferences.xml
---- a/app/src/main/res/xml/root_preferences.xml
-+++ b/app/src/main/res/xml/root_preferences.xml
-@@ -113,8 +113,17 @@
-         <com.crdroid.settings.preferences.SystemSettingSwitchPreference
-             android:key="bypass_charge_enabled"
-             android:title="@string/bypass_charge_enabled_title"
--            android:summary="@string/bypass_charge_enabled_summary"
-+            android:summary="@string/bypass_charge_gaming_summary"
-             android:defaultValue="false" />
-+
-+        <com.crdroid.settings.preferences.SystemSettingListPreference
-+            android:key="bypass_charge_limit"
-+            android:dependency="bypass_charge_enabled"
-+            android:title="@string/bypass_charge_limit_title"
-+            android:summary="%s"
-+            android:entries="@array/bypass_charge_limit_entries"
-+            android:entryValues="@array/bypass_charge_limit_values"
-+            android:defaultValue="0" />
- 
-         <com.crdroid.settings.preferences.CustomSeekBarPreference
-             android:key="gamespace_icon_idle_alpha"
