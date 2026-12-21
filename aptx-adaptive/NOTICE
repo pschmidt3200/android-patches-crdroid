@@ -67,7 +67,8 @@ preference XML and SettingsFragment with Compose settings. The game start and ex
 Settings.Secure keys and the quick tile are carried over unchanged. The settings group (switch,
 profile list and status line) is reimplemented in Compose; the status line now follows the
 Bluetooth status while the screen is open instead of refreshing on resume. The strings moved
-to their own resource files (gaming_audio.xml) instead of the end of strings.xml and arrays.xml.
+to their own resource files (blacknet_gaming_audio.xml) instead of the end of strings.xml and
+arrays.xml. The patch matches the BlackNet build candidate of 2026-12-19.
 Source-checked only (apply and reverse at the reference commits and on branch 17.0, also
 together with the gaming-charge-bypass GameSpace patch); not built and not yet verified on a
 device.

@@ -163,7 +163,7 @@ To understand how these patches work together, follow the audio chain from the a
   (game start and exit, settings, quick tiles). The patch now sits next to it and changes
   nothing else. Source-checked only; not built or verified on a device yet.
 * **2026-12-05 (v2.2)** — Updated the patch context for GameSpace `7cf1e3074086`, which now updates the three-finger gesture state when a game session ends.
-* **2026-12-21** — Ported to GameSpace `3f58a1eff7b9`. Upstream renamed the package to `com.crdroid.gamespace` and moved the settings to Compose. Game start/exit hooks, settings keys and the quick tile are unchanged; the settings group is reimplemented in Compose and its strings live in `gaming_audio.xml`. Source-checked only; not built or verified on a device yet.
+* **2026-12-21** — Ported to GameSpace `3f58a1eff7b9`. Upstream renamed the package to `com.crdroid.gamespace` and moved the settings to Compose. Game start/exit hooks, settings keys and the quick tile are unchanged; the settings group is reimplemented in Compose and its strings live in `blacknet_gaming_audio.xml`. Source-checked only; not built or verified on a device yet.
 
 ### 4. `crdroid_aptx_r2_2_property.patch`
 * **Target:** `device/oneplus/sm8750-common` (or your device's vendor property tree)

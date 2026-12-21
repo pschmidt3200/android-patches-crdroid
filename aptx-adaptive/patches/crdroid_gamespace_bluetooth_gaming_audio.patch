@@ -5,7 +5,7 @@
 # restores the previous configuration when it exits. In crDroid 17.0 the
 # framework starts and stops the GameSpace service; that lifecycle is kept.
 # GameSpace 17.0 uses the package com.crdroid.gamespace and Compose settings;
-# the strings live in their own resource files (gaming_audio.xml).
+# the strings live in their own resource files (blacknet_gaming_audio.xml).
 #
 # Paths below are relative to the target repository, NOT to the Android
 # source root. Apply with:  git -C <target repository> apply <this file>
@@ -35,10 +35,18 @@ index aced303..f4ab64d 100644
          const val KEY_3SCREENSHOT_DISABLE = "gamespace_tfgesture_disabled"
          const val KEY_STAY_AWAKE = "gamespace_stay_awake"
 diff --git a/app/src/main/kotlin/com/crdroid/gamespace/gamebar/SessionService.kt b/app/src/main/kotlin/com/crdroid/gamespace/gamebar/SessionService.kt
-index 658068b..b3ef2c7 100644
+index 658068b..22ab69f 100644
 --- a/app/src/main/kotlin/com/crdroid/gamespace/gamebar/SessionService.kt
 +++ b/app/src/main/kotlin/com/crdroid/gamespace/gamebar/SessionService.kt
-@@ -159,7 +159,7 @@ class SessionService : Hilt_SessionService() {
+@@ -28,6 +28,7 @@ import android.content.res.Configuration
+ import android.os.Handler
+ import android.os.IBinder
+ import android.os.Looper
++import android.provider.Settings
+ import android.util.Log
+ import android.view.WindowManager
+ import com.crdroid.gamespace.data.AppSettings
+@@ -159,7 +160,7 @@ class SessionService : Hilt_SessionService() {
          }
          
          if (currentPackage != null) {
@@ -47,7 +55,7 @@ index 658068b..b3ef2c7 100644
          }
          
          Log.i(TAG, "Starting game session for $packageName")
-@@ -177,6 +177,8 @@ class SessionService : Hilt_SessionService() {
+@@ -177,6 +178,8 @@ class SessionService : Hilt_SessionService() {
  
          refreshRateLock.apply(appSettings.refreshRateLock)
  
@@ -56,7 +64,7 @@ index 658068b..b3ef2c7 100644
          fpsInteractor.startSession(packageName, appSettings.fpsGraphEnabled)
          // Add before the bar so the bar stays above it
          crosshairController.update()
-@@ -185,9 +187,12 @@ class SessionService : Hilt_SessionService() {
+@@ -185,9 +188,12 @@ class SessionService : Hilt_SessionService() {
          callListener.init()
      }
  
@@ -71,7 +79,7 @@ index 658068b..b3ef2c7 100644
          sidebar.onGameLeave()
          sessionSummary.finish(fpsInteractor.stopSession(), appSettings.sessionSummary)
          heatMonitor.stop()
-@@ -201,6 +206,73 @@ class SessionService : Hilt_SessionService() {
+@@ -201,6 +207,62 @@ class SessionService : Hilt_SessionService() {
          ThreeFingerStateService.update(this, null)
      }
  
@@ -79,17 +87,13 @@ index 658068b..b3ef2c7 100644
 +        if (!appSettings.audioControlEnabled) {
 +            Log.d(TAG, "Bluetooth audio control disabled (System A active) for $packageName")
 +            try {
-+                val currentSetting = android.provider.Settings.Secure.getInt(
++                val currentSetting = Settings.Secure.getInt(
 +                    contentResolver,
 +                    SETTING_BLUETOOTH_GAMING_AUDIO,
 +                    0
 +                )
 +                if (currentSetting != 0) {
-+                    android.provider.Settings.Secure.putInt(
-+                        contentResolver,
-+                        SETTING_BLUETOOTH_GAMING_AUDIO,
-+                        0
-+                    )
++                    Settings.Secure.putInt(contentResolver, SETTING_BLUETOOTH_GAMING_AUDIO, 0)
 +                }
 +            } catch (e: Exception) {
 +                Log.e(TAG, "Failed to reset bluetooth gaming audio setting", e)
@@ -109,17 +113,13 @@ index 658068b..b3ef2c7 100644
 +            else -> 0
 +        }
 +        try {
-+            val currentSetting = android.provider.Settings.Secure.getInt(
++            val currentSetting = Settings.Secure.getInt(
 +                contentResolver,
 +                SETTING_BLUETOOTH_GAMING_AUDIO,
 +                0
 +            )
 +            if (currentSetting != targetValue) {
-+                android.provider.Settings.Secure.putInt(
-+                    contentResolver,
-+                    SETTING_BLUETOOTH_GAMING_AUDIO,
-+                    targetValue
-+                )
++                Settings.Secure.putInt(contentResolver, SETTING_BLUETOOTH_GAMING_AUDIO, targetValue)
 +                Log.i(TAG, "Requested bluetooth gaming audio setting=$targetValue (pref=$mode) for $packageName")
 +            } else {
 +                Log.d(TAG, "Bluetooth gaming audio setting already at $targetValue for $packageName")
@@ -131,11 +131,8 @@ index 658068b..b3ef2c7 100644
 +
 +    private fun restoreBluetoothGamingAudio() {
 +        try {
-+            android.provider.Settings.Secure.putInt(
-+                contentResolver,
-+                SETTING_BLUETOOTH_GAMING_AUDIO,
-+                0 // Back to standard / Hi-Res
-+            )
++            // Back to standard / Hi-Res
++            Settings.Secure.putInt(contentResolver, SETTING_BLUETOOTH_GAMING_AUDIO, 0)
 +            Log.i(TAG, "Restored bluetooth gaming audio mode=0")
 +        } catch (e: Exception) {
 +            Log.e(TAG, "Failed to restore bluetooth gaming audio mode", e)
@@ -145,15 +142,16 @@ index 658068b..b3ef2c7 100644
      private fun applyAutoDnd() {
          if (!appSettings.autoDnd) return
          val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-@@ -250,5 +322,6 @@ class SessionService : Hilt_SessionService() {
+@@ -250,5 +312,7 @@ class SessionService : Hilt_SessionService() {
          const val TAG = "SessionService"
          const val ACTION_START = "game_start"
          const val EXTRA_PACKAGE_NAME = "package_name"
 +        const val SETTING_BLUETOOTH_GAMING_AUDIO = "bluetooth_aptx_adaptive_gaming_mode"
++        const val SETTING_BLUETOOTH_GAMING_STATUS = "bluetooth_aptx_adaptive_gaming_status"
      }
  }
 diff --git a/app/src/main/kotlin/com/crdroid/gamespace/gamebar/tiles/TileRepository.kt b/app/src/main/kotlin/com/crdroid/gamespace/gamebar/tiles/TileRepository.kt
-index b01f1e2..478c4a7 100644
+index b01f1e2..85c7e02 100644
 --- a/app/src/main/kotlin/com/crdroid/gamespace/gamebar/tiles/TileRepository.kt
 +++ b/app/src/main/kotlin/com/crdroid/gamespace/gamebar/tiles/TileRepository.kt
 @@ -29,6 +29,7 @@ import android.os.UserManager
@@ -172,28 +170,31 @@ index b01f1e2..478c4a7 100644
  import com.crdroid.gamespace.gamebar.ThreeFingerStateService
  import javax.inject.Inject
  import javax.inject.Singleton
-@@ -154,6 +156,8 @@ class TileRepository @Inject constructor(
+@@ -152,6 +154,7 @@ class TileRepository @Inject constructor(
+     val tiles: SnapshotStateList<TileAction> get() = _tiles
+ 
      private var powerShare: IPowerShare? = null
++    private var gamingAudioState: MutableState<Boolean>? = null
      private val powerShareState = mutableStateOf(false)
  
-+    private var gamingAudioState: MutableState<Boolean>? = null
-+
      val isBrightnessVisible: MutableState<Boolean> = mutableStateOf(appSettings.brightnessEnabled)
-     val isFpsGraphVisible: MutableState<Boolean> = mutableStateOf(appSettings.fpsGraphEnabled)
-     val isMusicControlsVisible: MutableState<Boolean> = mutableStateOf(appSettings.musicControlsEnabled)
-@@ -182,6 +186,11 @@ class TileRepository @Inject constructor(
+@@ -182,8 +185,15 @@ class TileRepository @Inject constructor(
          platformTiles.forEach { tile ->
              tile.activeState.value = toggles.isActive(tile.id)
          }
-+        gamingAudioState?.value = Settings.Secure.getInt(
-+            context.contentResolver,
-+            SessionService.SETTING_BLUETOOTH_GAMING_AUDIO,
-+            0
-+        ) == 1
++        gamingAudioState?.value = isGamingAudioActive()
      }
  
++    private fun isGamingAudioActive(): Boolean = Settings.Secure.getInt(
++        context.contentResolver,
++        SessionService.SETTING_BLUETOOTH_GAMING_AUDIO,
++        0
++    ) == 1
++
      fun stopScreenRecord() = toggles.stopScreenRecord()
-@@ -192,6 +201,7 @@ class TileRepository @Inject constructor(
+ 
+     var onScreenshot: (() -> Unit)? = null
+@@ -192,6 +202,7 @@ class TileRepository @Inject constructor(
  
      fun dispose() {
          toggles.unregister()
@@ -201,17 +202,11 @@ index b01f1e2..478c4a7 100644
      }
  
      fun setBrightnessEnabled(enabled: Boolean) {
-@@ -562,6 +572,34 @@ class TileRepository @Inject constructor(
+@@ -552,6 +563,28 @@ class TileRepository @Inject constructor(
              )
          )
  
-+        val isGamingAudioState = mutableStateOf(
-+            Settings.Secure.getInt(
-+                context.contentResolver,
-+                SessionService.SETTING_BLUETOOTH_GAMING_AUDIO,
-+                0
-+            ) == 1
-+        )
++        val isGamingAudioState = mutableStateOf(isGamingAudioActive())
 +        gamingAudioState = isGamingAudioState
 +        add(
 +            ToggleableTile(
@@ -234,10 +229,10 @@ index b01f1e2..478c4a7 100644
 +        )
 +
          add(
-             FixedActionTile(
-                 id = "settings",
+             ToggleableTile(
+                 id = "crosshair",
 diff --git a/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt b/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt
-index beece79..7e59394 100644
+index beece79..1968e68 100644
 --- a/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt
 +++ b/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt
 @@ -8,6 +8,10 @@
@@ -251,62 +246,62 @@ index beece79..7e59394 100644
  import androidx.compose.foundation.layout.Box
  import androidx.compose.foundation.layout.Column
  import androidx.compose.foundation.layout.fillMaxWidth
-@@ -72,6 +76,7 @@ fun SettingsScreen(
+@@ -42,6 +46,7 @@ import androidx.core.content.edit
+ import androidx.preference.PreferenceManager
+ import com.crdroid.gamespace.R
+ import com.crdroid.gamespace.data.AppSettings
++import com.crdroid.gamespace.gamebar.SessionService
+ import com.crdroid.gamespace.ui.preferences.AppIcon
+ import com.crdroid.gamespace.ui.preferences.ClickablePreference
+ import com.crdroid.gamespace.ui.preferences.DialogOptionRow
+@@ -71,6 +76,7 @@ fun SettingsScreen(
+             item { LibrarySettings(viewModel, onAddGame, onConfigureGame) }
              item { OptimizationSettings(viewModel) }
              item { InGameSettings(viewModel, prefs) }
-             item { CallSettings(prefs) }
 +            item { AudioSettings(prefs) }
+             item { CallSettings(prefs) }
              item { OverlaySettings(viewModel, prefs) }
          }
-     }
-@@ -352,6 +357,75 @@ private fun CallSettings(prefs: SharedPreferences) {
+@@ -279,6 +285,92 @@ private fun InGameSettings(viewModel: SettingsViewModel, prefs: SharedPreference
      }
  }
  
-+/**
-+ * Bluetooth gaming audio: switches the sink to aptX Adaptive low latency or high quality
-+ * while a game runs, and shows next to the selected profile what is actually active.
-+ *
-+ * Without the status line the user sees "Low latency" even when the connected headset does
-+ * not support aptX Adaptive and nothing changes on the radio link. The Bluetooth side
-+ * writes the state to Settings.Secure (A2dpCodecConfig.SETTING_GAMING_AUDIO_STATUS); it is
-+ * observed here, so the line follows the radio link while the screen is open.
-+ */
 +@Composable
 +private fun AudioSettings(prefs: SharedPreferences) {
 +    val audioControl by prefs.booleanState(AppSettings.KEY_AUDIO_CONTROL_ENABLED, true)
 +    val audioMode by prefs.stringState(AppSettings.KEY_BLUETOOTH_AUDIO_MODE, "1")
-+    val status by secureIntState(SETTING_BT_GAMING_STATUS, STATUS_NEVER_SET)
-+    val modeOptions = options(
-+        R.array.bluetooth_gaming_audio_entries,
-+        R.array.bluetooth_gaming_audio_values,
-+    )
-+    val selectedValue = audioMode.takeIf { v -> modeOptions.any { it.first == v } } ?: "1"
-+    val entryText = modeOptions.first { it.first == selectedValue }.second
++    val status by bluetoothGamingStatusState()
++    val modeOptions = options(R.array.bluetooth_gaming_audio_entries, R.array.bluetooth_gaming_audio_values)
 +
++    // Shows, next to the selected preference, what is actually active. Without this line the
++    // user sees "Low latency" even when the connected headset does not support aptX Adaptive
++    // and nothing changes on the radio link. The Bluetooth side writes the state to
++    // Settings.Secure (A2dpCodecConfig.SETTING_GAMING_AUDIO_STATUS).
 +    val statusText = when (status) {
 +        0 -> stringResource(R.string.bt_gaming_status_system)
 +        1 -> stringResource(R.string.bt_gaming_status_ll)
 +        2 -> stringResource(R.string.bt_gaming_status_hq)
 +        5 -> stringResource(R.string.bt_gaming_status_no_aptx)
-+        // Transition pending, failed, or headset gone. Without active playback a
-+        // transition stays pending until audio plays again (two of three switches in
-+        // testing); the display must say so instead of staying silent.
-+        STATUS_UNCONFIRMED -> stringResource(R.string.bt_gaming_status_unconfirmed)
++        // Transition pending, failed, or headset gone. Without active playback a transition
++        // stays pending until audio plays again; the display must say so instead of staying
++        // silent.
++        BT_GAMING_STATUS_UNCONFIRMED -> stringResource(R.string.bt_gaming_status_unconfirmed)
 +        // Never set: claim nothing, show only the preference.
 +        else -> null
 +    }
-+
-+    // The status describes the LAST session, the preference the NEXT one. Right after a
-+    // change they disagree, and the Bluetooth side writes the new state only at the next
-+    // game start. Showing line 2 anyway would contradict itself (for example "Low
-+    // latency / High quality enforced"), so it stays hidden until the state matches.
-+    //
-+    // Exceptions: status 5 ("no aptX Adaptive") and STATUS_UNCONFIRMED describe the
-+    // CONNECTION, not the preference. They are always shown; hiding them would remove
-+    // the line exactly when it is needed.
-+    val matchesSelection =
-+        status == 5 || status == STATUS_UNCONFIRMED || status == selectedValue.toIntOrNull()
++    val entryText = modeOptions.firstOrNull { it.first == audioMode }?.second
++    // The status describes the LAST session, the preference the NEXT one. Right after a change
++    // they disagree, and the Bluetooth side writes the new state only at the next game start,
++    // so the status line stays hidden until it matches. Exceptions: status 5 ("no aptX
++    // Adaptive") and UNCONFIRMED describe the CONNECTION, not the preference, and are always
++    // shown.
++    val matchesSelection = status == 5 || status == BT_GAMING_STATUS_UNCONFIRMED ||
++            status == audioMode.toIntOrNull()
++    val modeSummary = if (statusText == null || !matchesSelection || entryText == null) {
++        entryText
++    } else {
++        "$entryText\n$statusText"
++    }
 +
 +    PreferenceGroup(title = stringResource(R.string.audio_control_category_title)) {
 +        item {
@@ -323,58 +318,51 @@ index beece79..7e59394 100644
 +                title = stringResource(R.string.bluetooth_gaming_audio_title),
 +                icon = R.drawable.ic_music_note,
 +                options = modeOptions,
-+                value = selectedValue,
++                value = audioMode,
++                summary = modeSummary,
 +                onValueChange = { prefs.edit { putString(AppSettings.KEY_BLUETOOTH_AUDIO_MODE, it) } },
-+                summary = if (statusText == null || !matchesSelection) entryText else "$entryText\n$statusText",
 +                enabled = audioControl,
 +            )
 +        }
 +    }
 +}
 +
- @Composable
- private fun OverlaySettings(viewModel: SettingsViewModel, prefs: SharedPreferences) {
-     val noThreeFinger by prefs.booleanState(AppSettings.KEY_3SCREENSHOT_DISABLE, false)
-@@ -543,6 +617,30 @@ private fun <T> SharedPreferences.observe(key: String, read: SharedPreferences.(
-     return state
- }
- 
++/** Mirrors A2dpCodecConfig.STATUS_UNCONFIRMED: no confirmed state. */
++private const val BT_GAMING_STATUS_UNCONFIRMED = -1
++
 +@Composable
-+private fun secureIntState(name: String, default: Int): State<Int> {
++private fun bluetoothGamingStatusState(): State<Int> {
 +    val resolver = LocalContext.current.contentResolver
-+    val read = { runCatching { Settings.Secure.getInt(resolver, name, default) }.getOrDefault(default) }
-+    val state = remember(name) { mutableStateOf(read()) }
-+    DisposableEffect(name) {
++    fun read(): Int = runCatching {
++        Settings.Secure.getInt(resolver, SessionService.SETTING_BLUETOOTH_GAMING_STATUS, -1)
++    }.getOrDefault(-1)
++    val state = remember { mutableStateOf(read()) }
++    DisposableEffect(resolver) {
 +        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
 +            override fun onChange(selfChange: Boolean) {
 +                state.value = read()
 +            }
 +        }
-+        resolver.registerContentObserver(Settings.Secure.getUriFor(name), false, observer)
++        resolver.registerContentObserver(
++            Settings.Secure.getUriFor(SessionService.SETTING_BLUETOOTH_GAMING_STATUS), false, observer
++        )
 +        state.value = read()
 +        onDispose { resolver.unregisterContentObserver(observer) }
 +    }
 +    return state
 +}
 +
-+private const val SETTING_BT_GAMING_STATUS = "bluetooth_aptx_adaptive_gaming_status"
-+// Mirrors A2dpCodecConfig.STATUS_UNCONFIRMED: no confirmed state.
-+private const val STATUS_UNCONFIRMED = -1
-+// Not a value the Bluetooth side writes: the setting does not exist yet.
-+private const val STATUS_NEVER_SET = Int.MIN_VALUE
-+
  @Composable
- private fun SharedPreferences.booleanState(key: String, default: Boolean) =
-     observe(key) { getBoolean(key, default) }
-diff --git a/app/src/main/res/values-de-rDE/gaming_audio.xml b/app/src/main/res/values-de-rDE/gaming_audio.xml
+ private fun CallSettings(prefs: SharedPreferences) {
+     val danmaku by prefs.booleanState(AppSettings.KEY_DANMAKU_NOTIFICATION_MODE, true)
+diff --git a/app/src/main/res/values-de-rDE/blacknet_gaming_audio.xml b/app/src/main/res/values-de-rDE/blacknet_gaming_audio.xml
 new file mode 100644
-index 0000000..c67958b
+index 0000000..9cc0ea2
 --- /dev/null
-+++ b/app/src/main/res/values-de-rDE/gaming_audio.xml
-@@ -0,0 +1,17 @@
++++ b/app/src/main/res/values-de-rDE/blacknet_gaming_audio.xml
+@@ -0,0 +1,16 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
-+    <!-- Audiosteuerung -->
 +    <string name="audio_control_category_title">Audiosteuerung</string>
 +    <string name="audio_control_switch_title">Klangprofil beim Spielstart umschalten</string>
 +    <string name="audio_control_switch_summary">Aus: Die Bluetooth-Einstellung bleibt so, wie sie ist. An: Beim Start eines Spiels wird das unten gewählte Profil gesetzt und beim Verlassen zurückgenommen. Wirkt nur mit Kopfhörern, die aptX Adaptive und 48 kHz beherrschen — sonst bleibt die Umschaltung ohne Wirkung.</string>
@@ -389,15 +377,16 @@ index 0000000..c67958b
 +    <string name="bt_gaming_status_unconfirmed">Nicht bestätigt — wirkt mit der nächsten Wiedergabe</string>
 +    <string name="tile_gaming_audio">Gaming-Audio</string>
 +</resources>
-diff --git a/app/src/main/res/values/gaming_audio.xml b/app/src/main/res/values/gaming_audio.xml
+diff --git a/app/src/main/res/values/blacknet_gaming_audio.xml b/app/src/main/res/values/blacknet_gaming_audio.xml
 new file mode 100644
-index 0000000..fb67eb9
+index 0000000..321c413
 --- /dev/null
-+++ b/app/src/main/res/values/gaming_audio.xml
++++ b/app/src/main/res/values/blacknet_gaming_audio.xml
 @@ -0,0 +1,30 @@
 +<?xml version="1.0" encoding="utf-8"?>
++<!-- BlackNet: Bluetooth gaming audio (aptX Adaptive). Kept in its own file so Crowdin updates
++     of strings.xml do not conflict with this patch. -->
 +<resources>
-+    <!-- Audio Control Category -->
 +    <string name="audio_control_category_title">Audio control</string>
 +    <string name="audio_control_switch_title">Switch audio profile when a game starts</string>
 +    <string name="audio_control_switch_summary">Off: your Bluetooth setting is left untouched. On: the profile selected below is applied when a game starts and undone when you leave it. Only works with headsets that support aptX Adaptive at 48 kHz — otherwise the switch has no effect.</string>
@@ -412,7 +401,6 @@ index 0000000..fb67eb9
 +    <string name="bt_gaming_status_unconfirmed">Not confirmed — applies with the next playback</string>
 +    <string name="tile_gaming_audio">Gaming Audio</string>
 +
-+    <!-- Bluetooth Gaming Audio (Option B) -->
 +    <string-array name="bluetooth_gaming_audio_entries" translatable="false">
 +        <item>@string/bluetooth_gaming_audio_auto</item>
 +        <item>@string/bluetooth_gaming_audio_ll</item>

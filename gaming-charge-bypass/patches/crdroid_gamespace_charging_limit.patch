@@ -1,31 +1,46 @@
 # Target repository: packages/apps/GameSpace
 # Checked against packages/apps/GameSpace 3f58a1eff7b9c7ba6a09003a5835487e6adcf29f (crDroid 17.0).
 # Settings.System bypass_charge_limit: 0 = game-start level (minimum 70), otherwise 70..100 percent.
+diff --git a/app/src/main/kotlin/com/crdroid/gamespace/data/SystemSettings.kt b/app/src/main/kotlin/com/crdroid/gamespace/data/SystemSettings.kt
+index 67460aa..cf6e362 100644
+--- a/app/src/main/kotlin/com/crdroid/gamespace/data/SystemSettings.kt
++++ b/app/src/main/kotlin/com/crdroid/gamespace/data/SystemSettings.kt
+@@ -130,6 +130,21 @@ class SystemSettings @Inject constructor(
+             )
+         }
+ 
++    // 0 = battery level at game start (minimum 70), otherwise 70..100 percent.
++    // Read by the framework side (crdroid_framework_gaming_bypass).
++    var bypassChargeLimit: Int
++        get() =
++            Settings.System.getIntForUser(
++                resolver, "bypass_charge_limit", 0,
++                UserHandle.USER_CURRENT
++            )
++        set(value) {
++            Settings.System.putIntForUser(
++                resolver, "bypass_charge_limit",
++                value, UserHandle.USER_CURRENT
++            )
++        }
++
+     var stayAwake: Boolean
+         get() = wakelock.isHeld
+         @SuppressLint("WakelockTimeout")
 diff --git a/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt b/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt
-index beece79..cfcc305 100644
+index 1968e68..3b2a0a8 100644
 --- a/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt
 +++ b/app/src/main/kotlin/com/crdroid/gamespace/settings/SettingsScreen.kt
-@@ -123,6 +123,19 @@ private fun InGameSettings(viewModel: SettingsViewModel, prefs: SharedPreference
+@@ -129,6 +129,8 @@ private fun InGameSettings(viewModel: SettingsViewModel, prefs: SharedPreference
      val heatBatteryMode by prefs.booleanState(AppSettings.KEY_HEAT_BATTERY_MODE, false)
      val context = LocalContext.current
      val bypassCharge by viewModel.bypassCharge.collectAsState()
-+    // Settings.System bypass_charge_limit, read by the framework's GameStateDispatcher:
-+    // 0 = battery level at game start (minimum 70), otherwise a fixed 70..100 percent.
-+    var bypassChargeLimit by remember {
-+        mutableStateOf(
-+            android.provider.Settings.System.getInt(
-+                context.contentResolver, KEY_BYPASS_CHARGE_LIMIT, 0
-+            ).toString()
-+        )
-+    }
-+    val bypassLimitOptions = options(
-+        R.array.bypass_charge_limit_entries,
-+        R.array.bypass_charge_limit_values,
-+    )
++    val bypassChargeLimit by viewModel.bypassChargeLimit.collectAsState()
++    val chargeLimitOptions = options(R.array.bypass_charge_limit_entries, R.array.bypass_charge_limit_values)
      val noLock = stringResource(R.string.refresh_rate_lock_none)
      val rateOptions = listOf("0" to noLock) + viewModel.refreshRates.map {
          it.toString() to stringResource(R.string.refresh_rate_lock_entry, it)
-@@ -173,12 +186,27 @@ private fun InGameSettings(viewModel: SettingsViewModel, prefs: SharedPreference
+@@ -179,12 +181,23 @@ private fun InGameSettings(viewModel: SettingsViewModel, prefs: SharedPreference
              item {
                  SwitchPreference(
                      title = stringResource(R.string.bypass_charge_enabled_title),
@@ -39,30 +54,43 @@ index beece79..cfcc305 100644
 +            item {
 +                ListPreference(
 +                    title = stringResource(R.string.bypass_charge_limit_title),
-+                    icon = R.drawable.ic_battery_charging_full,
-+                    options = bypassLimitOptions,
-+                    value = bypassChargeLimit.takeIf { v -> bypassLimitOptions.any { it.first == v } } ?: "0",
-+                    onValueChange = {
-+                        android.provider.Settings.System.putInt(
-+                            context.contentResolver, KEY_BYPASS_CHARGE_LIMIT, it.toInt()
-+                        )
-+                        bypassChargeLimit = it
-+                    },
++                    icon = R.drawable.ic_battery_android_full,
++                    options = chargeLimitOptions,
++                    value = bypassChargeLimit.toString()
++                        .takeIf { v -> chargeLimitOptions.any { it.first == v } } ?: "0",
++                    onValueChange = { viewModel.setBypassChargeLimit(it.toIntOrNull() ?: 0) },
 +                    enabled = bypassCharge,
 +                )
 +            }
          }
          if (viewModel.fastChargeSupported) {
              item {
-@@ -526,6 +554,8 @@ private fun LibrarySettings(
-     }
- }
+diff --git a/app/src/main/kotlin/com/crdroid/gamespace/ui/viewmodel/SettingsViewModel.kt b/app/src/main/kotlin/com/crdroid/gamespace/ui/viewmodel/SettingsViewModel.kt
+index 99ffaf1..e2ccf80 100644
+--- a/app/src/main/kotlin/com/crdroid/gamespace/ui/viewmodel/SettingsViewModel.kt
++++ b/app/src/main/kotlin/com/crdroid/gamespace/ui/viewmodel/SettingsViewModel.kt
+@@ -87,6 +87,9 @@ class SettingsViewModel @Inject constructor(
+     private val _bypassCharge = MutableStateFlow(systemSettings.bypassChargeEnabled)
+     val bypassCharge = _bypassCharge.asStateFlow()
  
-+private const val KEY_BYPASS_CHARGE_LIMIT = "bypass_charge_limit"
++    private val _bypassChargeLimit = MutableStateFlow(systemSettings.bypassChargeLimit)
++    val bypassChargeLimit = _bypassChargeLimit.asStateFlow()
 +
- @Composable
- private fun options(labels: Int, values: Int): List<Pair<String, String>> =
-     stringArrayResource(values).zip(stringArrayResource(labels))
+     val bypassChargeSupported = Build.MANUFACTURER.equals("Google", ignoreCase = true) ||
+             SystemProperties.getBoolean("persist.sys.battery_bypass_supported", false)
+ 
+@@ -165,6 +168,11 @@ class SettingsViewModel @Inject constructor(
+         _bypassCharge.value = enabled
+     }
+ 
++    fun setBypassChargeLimit(limit: Int) {
++        systemSettings.bypassChargeLimit = limit
++        _bypassChargeLimit.value = limit
++    }
++
+     fun launchGame(packageName: String) {
+         val intent = pm.getLaunchIntentForPackage(packageName) ?: return
+         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 diff --git a/app/src/main/res/values-de-rDE/charging_limit.xml b/app/src/main/res/values-de-rDE/charging_limit.xml
 new file mode 100644
 index 0000000..8d9b09f

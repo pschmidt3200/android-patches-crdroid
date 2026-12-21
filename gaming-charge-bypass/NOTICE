@@ -42,8 +42,9 @@ Rebased 2026-12-21: crDroid renamed GameSpace to com.crdroid.gamespace. In frame
 (89d71d57) GameStateDispatcher now names the new package and gained restartGameSession and a
 per-user stop; the framework patch only moved its context, the added code is identical. The
 GameSpace settings moved to Compose, so the threshold option is reimplemented there (in the
-bypass charging block, Settings.System bypass_charge_limit as before) and the strings stay in
-charging_limit.xml. Source-checked only (apply and reverse at the reference commits and on
+bypass charging block through SystemSettings and SettingsViewModel, Settings.System
+bypass_charge_limit as before) and the strings stay in charging_limit.xml. Both patches match
+the BlackNet build candidate of 2026-12-19. Source-checked only (apply and reverse at the reference commits and on
 branch 17.0, also together with the aptx-adaptive GameSpace patch); not built and not yet
 verified on a device.
 
