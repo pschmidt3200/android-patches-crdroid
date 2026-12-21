@@ -1,5 +1,8 @@
 # Gaming Charge Bypass v2.0
 
+> **Superseded.** This is an older release, replaced by [Gaming Charge Bypass v2.1](https://github.com/pschmidt3200/android-patches-crdroid/releases/tag/gaming-charge-bypass-v2.1).
+> Use the newest `gaming-charge-bypass` release unless you need exactly this revision. Deutsch: Ältere Version, ersetzt durch Gaming Charge Bypass v2.1.
+
 First edition for **crDroid 17.0 / Android 17**. Version 2.x is the crDroid 17.0 line; the final crDroid 16.0 edition is [`gaming-charge-bypass-v1.0`](https://github.com/pschmidt3200/android-patches-crdroid/releases/tag/gaming-charge-bypass-v1.0) on branch [`16.0`](https://github.com/pschmidt3200/android-patches-crdroid/tree/16.0).
 
 Charging pauses while a game is in the foreground, so the battery is not charged and discharged at the same time during a long session; on game exit the previous charging configuration is written back. The threshold is chosen in the GameSpace in-game panel: **battery level at game start**, or a fixed value between 70 and 100 %.
